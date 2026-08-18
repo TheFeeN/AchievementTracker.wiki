@@ -28,25 +28,33 @@ something does not behave.
 Reasonable question to ask first, so here are the answers with the reasons rather than just
 reassurance.
 
-**It only ever reads.** It never unlocks, writes to, or modifies anything on any platform. It does
+### It only ever reads
+
+It never unlocks, writes to, or modifies anything on any platform. It does
 not touch a running game's memory and does not inject code into anything. That is checkable in the
 source: the whole app makes four POST requests, and all four are sign-in or token exchanges except
 one, which is a batched read of playtime that uses a POST body only because around a thousand game
 IDs will not fit in a URL. There are no PUT, PATCH or DELETE requests anywhere. Steam's local files
 are opened read-only, and the one registry key it reads is read-only too.
 
-**Nothing phones home.** No telemetry, no analytics, no crash reporting, and no update check. A
+### Nothing phones home
+
+No telemetry, no analytics, no crash reporting, and no update check. A
 crash is written to a log on your own disk and nothing is transmitted. Outbound traffic goes only to
 Valve, Microsoft, Sony and OpenXBL, plus three things you click deliberately: this repository,
 Microsoft's sign-in page, and a Google search when you use "Find guide". That last one does mean
 Google sees what you searched for.
 
-**Your credentials are encrypted** with Windows' own Data Protection API, tied to your Windows
+### Your credentials are encrypted
+
+They are protected with Windows' own Data Protection API, tied to your Windows
 account, and each one is only ever sent to the service it belongs to. A side effect worth knowing:
 moving to a new PC or a new Windows user means re-entering them, which is expected rather than a
 fault.
 
-**The honest caveat.** Steam's API is official and documented. The other two are not. PlayStation
+### The honest caveat
+
+Steam's API is official and documented. The other two are not. PlayStation
 works by talking to the same endpoints Sony's own app uses. Xbox uses two routes: your library and
 achievements come through OpenXBL, an independent third party unaffiliated with Microsoft or with
 this app, and if you turn on real-time unlocks the app also signs in with Microsoft directly and
@@ -61,25 +69,35 @@ sits with the account you connect. If that is not a trade you want to make, conn
 Every connection screen tells you it succeeded. Here is how to confirm it independently, which is
 worth doing because two of these used to report success when they had not fully worked.
 
-**Steam.** Setup should say `Connected as <your persona name>`, and your library should populate. If
+### Steam
+
+Setup should say `Connected as <your persona name>`, and your library should populate. If
 it connects but the library is empty, that is almost always the Game details privacy setting rather
 than a bad key. See [Steam problems](#steam-problems).
 
-**Xbox.** Setup should say `Connected as <your gamertag>`. Your library sync starts when the app
+### Xbox
+
+Setup should say `Connected as <your gamertag>`. Your library sync starts when the app
 launches, not when you first open the Xbox tab, and on a large account the first one takes a while.
 
-**Xbox real-time unlocks, if you turned them on.** This is the one worth checking properly. Open
+### Xbox real-time unlocks, if you turned them on
+
+This is the one worth checking properly. Open
 Settings, then Xbox, and look at the real-time unlocks row. It should show as connected. If it is
 still offering to connect, the sign-in did not stick. **In builds from `0.53.8` to `0.54.3` the
 sign-in offered during first-run setup saved nothing at all**, so if you set it up that way on one of
 those builds, do it again from Settings, where it always worked. Fixed in `0.54.4`.
 
-**PlayStation.** Setup should say `Connected as <your online ID>`. If PlayStation reads as not
+### PlayStation
+
+Setup should say `Connected as <your online ID>`. If PlayStation reads as not
 connected even though you pasted a token and saved, you probably used plain **Save** rather than
 **Test & Save**. A changed token is stored but deliberately left inactive until it has been
 validated. Select the PlayStation tab in Settings and press Test & Save.
 
-**Any platform.** Settings, then Health, shows the state of every connection and is the one screen
+### Any platform
+
+Settings, then Health, shows the state of every connection and is the one screen
 guaranteed never to contact anything. It is a good first look at any problem.
 
 ---
@@ -301,52 +319,62 @@ the Stats tab. Something earned seconds before you opened the app does still ann
 
 ## Questions people ask
 
-**Does it show notifications when it is closed?**
+### Does it show notifications when it is closed?
+
 No, and it raises no operating system notification at all. There is no Action Center entry, no
 notification history outside the app, and no tray icon. Every popup is a small window the app draws
 itself, so nothing whatsoever arrives while the app is not running. There is no autostart entry and
 no background service either.
 
-**Can I change how long popups stay?**
+### Can I change how long popups stay?
+
 Not the popup. The duration field in Settings controls the **in-app banner** inside the main window.
 The popup itself is a fixed seven seconds with no setting, which is easy to miss because both sit
 under the same heading.
 
-**Popups appear on the wrong screen.**
+### Popups appear on the wrong screen
+
 They follow the monitor the **app window** is on, not the one your game is on. There are eight
 positions to choose from, and they never take focus from your game.
 
-**Does it work offline?**
+### Does it work offline?
+
 Yes, for everything you have already synced. Every tab paints from a local database before any
 network call, and re-opening a game you have looked at before costs nothing. What offline cannot give
 you is a game or achievement never fetched, or an unlock that happened since. Settings, Health never
 contacts anything at all.
 
-**Why does this game show no progress bars?**
+### Why does this game show no progress bars?
+
 Three different answers depending on the platform. Xbox progress is solid, because it rides real
 developer-defined counters. Steam has no progress API at all, so the app reads it off your public
 Steam Community page, which means it can simply be unavailable. PlayStation progress is PS5 only.
 
-**What does masking a hidden achievement actually hide?**
+### What does masking a hidden achievement actually hide?
+
 The name, the description, and the "Find guide" link. That is all. The icon, rarity, Gamerscore,
 trophy tier and any progress bar all stay visible. Find guide is hidden on purpose, because it
 searches using the real name, which would defeat the point. Search cannot find masked rows either.
 
-**Why did revealing a hidden achievement fail on Steam?**
+### Why did revealing a hidden achievement fail on Steam?
+
 Xbox and PlayStation both hand over the real text up front, so revealing is instant and works
 offline. Steam's API omits a hidden achievement's description entirely until you unlock it, so
 revealing has to fetch your public Community feed, which needs the same public Game details setting
 and can fail. When it does, the row says so and suggests Find guide.
 
-**Only Steam tells me how many games failed to sync. Why?**
+### Only Steam tells me how many games failed to sync. Why?
+
 Because only Steam's numbers are trustworthy enough to print. Xbox and PlayStation say a response was
 incomplete without counts. The sync-failure banner is Steam only for now.
 
-**Does the interface scale?**
+### Does the interface scale?
+
 The main window scales from 100% to 175%, and it applies when you save rather than live. Dialogs, the
 first-run wizard and the unlock popups stay at 100%.
 
-**Can I do everything with the keyboard?**
+### Can I do everything with the keyboard?
+
 Mostly, but not entirely. The achievement flags for unobtainable, co-op and glitched are right-click
 only, with no keyboard route.
 
@@ -356,27 +384,39 @@ only, with no keyboard route.
 
 Answers that already exist, so nobody has to ask.
 
-**Auto-update.** Researched and planned, not built. Updating is manual every time: close the app,
+### Auto-update
+
+Researched and planned, not built. Updating is manual every time: close the app,
 replace the exe, start it again. Your data lives elsewhere and carries over.
 
-**Real-time PlayStation trophies.** Not missing by omission, but impossible for an app like this.
+### Real-time PlayStation trophies
+
+Not missing by omission, but impossible for an app like this.
 Sony exposes no public event stream, webhook or socket for trophies. Two independent PSN libraries
 expose exactly the same pull-only calls this app uses, and neither has any event transport. The
 instant pop-up on a PS5 is a console feature. Screen capture, reading the PlayStation app's internals
 and process injection were all considered and rejected as brittle and account-risking.
 
-**An in-game overlay.** There is none, and there is no mechanism for one, because the app draws only
+### An in-game overlay
+
+There is none, and there is no mechanism for one, because the app draws only
 its own windows and does not inject into anything. An always-on-top panel is a queued idea rather
 than a feature.
 
-**RetroAchievements.** Not supported and not planned, which is worth stating plainly because it was
+### RetroAchievements
+
+Not supported and not planned, which is worth stating plainly because it was
 judged the easiest platform this app could add: an official, documented, read-only API. It was
 researched and shelved. The answer exists; the work is not queued.
 
-**Xbox without OpenXBL.** Not possible. Microsoft publishes no API for reading your own achievements,
+### Xbox without OpenXBL
+
+Not possible. Microsoft publishes no API for reading your own achievements,
 so there is no alternative route and no "sign in with Microsoft" that replaces the key.
 
-**Pull requests.** Not accepted, stated in advance rather than after you have spent time on it. This
+### Pull requests
+
+Not accepted, stated in advance rather than after you have spent time on it. This
 is a personal project with one intended author. It is GPL-3.0, so forking is a real offer instead.
 Bug reports are very welcome.
 
